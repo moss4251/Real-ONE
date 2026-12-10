@@ -4,60 +4,36 @@
   html,
   body,
   #root {
+    height: 100%;
     margin: 0;
     padding: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    font-family: 'Plus Jakarta Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: #e6ded0;
-    color: #1f2937;
-    user-select: none;
+    font-family: 'Plus Jakarta Sans', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+    background-color: #f7f8f5;
+    color: #16202a;
     -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .font-math {
+    font-family: 'JetBrains Mono', 'Noto Sans SC', monospace;
+    font-variant-numeric: tabular-nums;
   }
 }
 
-/* Warm craft desk surface with subtle vignette */
-.craft-desk-bg {
-  background-color: #e5dccb;
-  background-image:
-    radial-gradient(circle at 50% 45%, rgba(255, 252, 245, 0.72) 0%, rgba(229, 220, 203, 0.35) 55%, rgba(196, 182, 158, 0.55) 100%),
-    repeating-linear-gradient(
-      90deg,
-      rgba(130, 108, 78, 0.025) 0px,
-      rgba(130, 108, 78, 0.025) 1px,
-      transparent 1px,
-      transparent 28px
-    );
-}
-
-/* Gentle left-right sway for the initial blank white paper */
-@keyframes paperSway {
-  0%,
-  100% {
-    transform: rotate(-4deg) translateX(-10px);
-  }
-  50% {
-    transform: rotate(4deg) translateX(10px);
-  }
-}
-
-.animate-paper-sway {
-  animation: paperSway 2.4s ease-in-out infinite;
-  transform-origin: center center;
-}
-
-/* 2s gentle fade-in-and-out for "这，是一张白纸" */
-@keyframes captionFadeInOut {
+/* 翻页淡入淡出 2s */
+@keyframes pageFadeIn {
   0% {
     opacity: 0;
     transform: translateY(8px);
   }
-  25% {
+  100% {
     opacity: 1;
     transform: translateY(0);
   }
-  75% {
+}
+
+@keyframes pageFadeOut {
+  0% {
     opacity: 1;
     transform: translateY(0);
   }
@@ -67,139 +43,97 @@
   }
 }
 
-.animate-caption-fade-io {
-  animation: captionFadeInOut 2.4s ease-in-out forwards;
+.animate-page-enter {
+  animation: pageFadeIn 1.6s cubic-bezier(0.45, 0, 0.55, 1) forwards;
 }
 
-/* Anticipation + top-right/bottom-left skew sprint out to the left */
-@keyframes paperSprintLeft {
+.animate-page-exit {
+  animation: pageFadeOut 1.1s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+
+/* 信封抽出放大效果 */
+@keyframes envelopeZoomIn {
   0% {
-    transform: translateX(0) skewX(0deg) rotate(0deg) scale(1);
-    opacity: 1;
+    opacity: 0;
+    transform: translateY(22px) scale(0.42);
   }
-  20% {
-    transform: translateX(34px) skewX(-6deg) rotate(2.5deg) scale(0.985);
+  60% {
     opacity: 1;
-  }
-  34% {
-    transform: translateX(16px) skewX(13deg) rotate(-3.5deg) scale(0.99);
-    opacity: 1;
+    transform: translateY(-4px) scale(1.04);
   }
   100% {
-    transform: translateX(-125vw) skewX(19deg) rotate(-7deg) scale(0.92);
-    opacity: 0;
-  }
-}
-
-.animate-paper-sprint-left {
-  animation: paperSprintLeft 0.9s cubic-bezier(0.32, 0, 0.67, 0.25) forwards;
-}
-
-/* New white paper sliding in from the right */
-@keyframes paperEnterRight {
-  0% {
-    transform: translateX(115vw) skewX(-11deg) rotate(4deg) scale(0.95);
-    opacity: 0;
-  }
-  68% {
-    transform: translateX(-12px) skewX(3deg) rotate(-1deg) scale(1.01);
     opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-envelope-in {
+  animation: envelopeZoomIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 左移冲刺退出（带先向右小幅蓄力+斜切） */
+@keyframes dashExitLeft {
+  0% {
+    opacity: 1;
+    transform: translateX(0) skewX(0deg);
+  }
+  24% {
+    opacity: 1;
+    transform: translateX(14px) skewX(-6deg);
   }
   100% {
-    transform: translateX(0) skewX(0deg) rotate(0deg) scale(1);
-    opacity: 1;
+    opacity: 0;
+    transform: translateX(-115%) skewX(12deg);
   }
 }
 
-.animate-paper-enter-right {
-  animation: paperEnterRight 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.animate-dash-exit-left {
+  animation: dashExitLeft 0.45s cubic-bezier(0.55, 0.055, 0.675, 0.19) forwards;
 }
 
-/* Cut scrap paper flying off to the left with anticipation */
-@keyframes scrapFlyAway {
+/* 新元素从右侧平滑滑入 */
+@keyframes slideInRight {
   0% {
-    transform: translate(0, 0) skewX(0deg) rotate(0deg);
-    opacity: 1;
-  }
-  22% {
-    transform: translate(12px, -4px) skewX(-4deg) rotate(2deg);
-    opacity: 1;
+    opacity: 0;
+    transform: translateX(36px) scale(0.97);
   }
   100% {
-    transform: translate(-380px, 70px) skewX(14deg) rotate(-24deg) scale(0.86);
-    opacity: 0;
+    opacity: 1;
+    transform: translateX(0) scale(1);
   }
 }
 
-.animate-scrap-fly-away {
-  animation: scrapFlyAway 0.95s cubic-bezier(0.38, 0, 0.65, 0.28) forwards;
+.animate-slide-in-right {
+  animation: slideInRight 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Envelope-like pull closer zoom effect */
-@keyframes envelopePullZoom {
-  0% {
-    transform: translateY(18px) scale(0.82);
-    opacity: 0.4;
+/* 陀螺倾斜摆动动画（偏心时） */
+@keyframes topWobble {
+  0%, 100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate(var(--wobble-x, 6px), calc(var(--wobble-y, 4px) * -1)) rotate(3deg);
   }
   50% {
-    transform: translateY(-8px) scale(1.04);
-    opacity: 1;
+    transform: translate(calc(var(--wobble-x, 6px) * -1), var(--wobble-y, 4px)) rotate(-3deg);
   }
-  100% {
-    transform: translateY(0) scale(1);
-    opacity: 1;
+  75% {
+    transform: translate(calc(var(--wobble-x, 6px) * 0.7), var(--wobble-y, 4px)) rotate(2deg);
   }
 }
 
-.animate-envelope-pull {
-  animation: envelopePullZoom 0.9s cubic-bezier(0.45, 0, 0.55, 1) forwards;
-}
-
-/* 2s page transition fades */
-@keyframes pageFadeIn2s {
-  0% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-.animate-page-fade-in {
-  animation: pageFadeIn2s 2s ease-in-out forwards;
-}
-
-@keyframes pageFadeOut2s {
-  0% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-.animate-page-fade-out {
-  animation: pageFadeOut2s 2s ease-in-out forwards;
-}
-
-/* Infinite rotating axes sweep for Circle in Q9 */
-@keyframes spinSlow {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(180deg);
-  }
-}
-
-.animate-axis-sweep {
-  animation: spinSlow 4.5s linear infinite;
-  transform-origin: 180px 180px;
+.animate-wobble {
+  animation: topWobble 0.24s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-paper-sway,
-  .animate-axis-sweep {
-    animation: none;
+  .animate-page-enter,
+  .animate-page-exit,
+  .animate-envelope-in,
+  .animate-dash-exit-left,
+  .animate-slide-in-right,
+  .animate-wobble {
+    animation: none !important;
   }
 }
