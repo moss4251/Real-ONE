@@ -1,6 +1,6 @@
 {
-  "name": "Axis Symmetry Interactive Studio",
-  "description": "Interactive paper-cutting and axis symmetry geometry exploration demo",
+  "name": "非整排整列点阵计算交互课件",
+  "description": "教学非整排整列情况下运用分割与补足方法计算点阵总数的纯操作性交互课件",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
