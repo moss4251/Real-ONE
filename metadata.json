@@ -1,6 +1,6 @@
 {
-  "name": "非整排整列点阵计算交互课件",
-  "description": "教学非整排整列情况下运用分割与补足方法计算点阵总数的纯操作性交互课件",
+  "name": "乘法口诀测试课件",
+  "description": "手机端乘法口诀与乘除混合互动测试课件",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
