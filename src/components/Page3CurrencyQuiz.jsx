@@ -17,6 +17,7 @@ export default function Page3CurrencyQuiz({ onNextPage, onPrevPage, soundEnabled
   const [isAnswered, setIsAnswered] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
   const [revealFullBill, setRevealFullBill] = useState(false);
+  const [paradoxWrongKey, setParadoxWrongKey] = useState(null);
 
   const currentQ = QUIZ_QUESTIONS[currentIdx];
   const targetBill = currentQ.targetBillId
@@ -32,7 +33,7 @@ export default function Page3CurrencyQuiz({ onNextPage, onPrevPage, soundEnabled
     }
   };
 
-  // Handle Option Click
+  // Handle Option Click (Q1-Q6)
   const handleSelectOption = (option) => {
     if (isAnswered && isCorrect) return; // already solved
 
@@ -43,11 +44,7 @@ export default function Page3CurrencyQuiz({ onNextPage, onPrevPage, soundEnabled
 
     if (correct) {
       if (soundEnabled) {
-        if (currentQ.isParadoxQuestion) {
-          playFanfare();
-        } else {
-          playCorrectSound();
-        }
+        playCorrectSound();
         speakChinese(currentQ.formula);
       }
       setRevealFullBill(true);
@@ -59,6 +56,26 @@ export default function Page3CurrencyQuiz({ onNextPage, onPrevPage, soundEnabled
     }
   };
 
+  // Handle inline phrase click for Q7 paradox (no 3 options)
+  const handleParadoxPick = (key) => {
+    if (isCorrect) return;
+    if (key === '30') {
+      setIsCorrect(true);
+      setIsAnswered(true);
+      setParadoxWrongKey(null);
+      if (soundEnabled) {
+        playFanfare();
+        speakChinese(currentQ.formula);
+      }
+    } else {
+      setParadoxWrongKey(key);
+      if (soundEnabled) {
+        playWrongSound();
+      }
+      setTimeout(() => setParadoxWrongKey(null), 500);
+    }
+  };
+
   // Next Question
   const handleNext = () => {
     if (currentIdx < QUIZ_QUESTIONS.length - 1) {
@@ -67,6 +84,7 @@ export default function Page3CurrencyQuiz({ onNextPage, onPrevPage, soundEnabled
       setIsAnswered(false);
       setIsCorrect(false);
       setRevealFullBill(false);
+      setParadoxWrongKey(null);
     } else {
       onNextPage();
     }
@@ -117,16 +135,16 @@ export default function Page3CurrencyQuiz({ onNextPage, onPrevPage, soundEnabled
       <main className="relative z-10 flex-1 w-full max-w-2xl mx-auto px-4 py-2 flex flex-col items-center justify-center">
         {/* ---------------- QUESTION 1~6: CROPPED DETAIL VIEW ---------------- */}
         {!currentQ.isParadoxQuestion && targetBill && (
-          <div className="w-full flex flex-col items-center animate-in zoom-in-90 duration-300">
+          <div className="w-full flex flex-col items-center">
             {/* Banknote Visual (Cropped vs Revealed Full) */}
             <div className="relative my-2">
               {revealFullBill ? (
                 /* Full Bill Revealed upon correct answer */
-                <div className="w-64 sm:w-80 transition-all duration-700 animate-in zoom-in-75 shadow-2xl">
+                <div className="w-64 sm:w-80 transition-all duration-700 shadow-2xl">
                   <RmbBill bill={targetBill} isFlipped={false} />
                   <div className="mt-2 text-center text-xs font-bold text-emerald-400 flex items-center justify-center space-x-1">
                     <CheckCircle2 className="w-4 h-4" />
-                    <span>正确！这是完整的 {targetBill.displayLabel}</span>
+                    <span>{targetBill.displayLabel}</span>
                   </div>
                 </div>
               ) : (
@@ -163,54 +181,63 @@ export default function Page3CurrencyQuiz({ onNextPage, onPrevPage, soundEnabled
           </div>
         )}
 
-        {/* ---------------- QUESTION 7: 30-YUAN PARADOX PUZZLE ---------------- */}
+        {/* ---------------- QUESTION 7: 30-YUAN PARADOX (NO OPTIONS) ---------------- */}
         {currentQ.isParadoxQuestion && (
-          <div className="w-full flex flex-col items-center animate-in zoom-in-90 duration-400">
-            {/* Scenario Story Card */}
-            <div className="w-full bg-gradient-to-br from-amber-500/10 via-slate-800 to-slate-850 border-2 border-amber-400/80 rounded-3xl p-5 shadow-2xl mb-4 relative overflow-hidden">
-              <div className="flex items-start space-x-3.5">
-                <div className="w-12 h-12 rounded-2xl bg-amber-400/20 text-amber-300 flex items-center justify-center shrink-0 border border-amber-400/40 shadow">
-                  <Dog className="w-7 h-7 text-amber-300" />
+          <div className="w-full flex flex-col items-center">
+            {/* Scenario Story Card with directly clickable key phrases */}
+            <div className="w-full bg-gradient-to-br from-amber-500/10 via-slate-800 to-slate-850 border-2 border-amber-400/80 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
+                <div className="w-14 h-14 rounded-2xl bg-amber-400/20 text-amber-300 flex items-center justify-center shrink-0 border border-amber-400/40 shadow">
+                  <Dog className="w-8 h-8 text-amber-300" />
                 </div>
-                <div>
-                  <div className="text-xs font-bold text-amber-400 mb-1 flex items-center space-x-1">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>趣味思维挑战题</span>
-                  </div>
-                  <div className="text-base sm:text-xl font-black text-white leading-relaxed">
-                    “小明买了一个<span className="text-amber-300 underline font-mono">23元</span>的玩具小狗，付给收银员一张<span className="text-rose-400 underline font-mono font-black text-xl">30元</span>的纸币，找零<span className="text-emerald-400 underline font-mono">7元</span>。”
-                  </div>
+                <div className="text-xl sm:text-2xl font-black text-white leading-loose text-center sm:text-left">
+                  “小明买了一个
+                  <button
+                    type="button"
+                    onClick={() => handleParadoxPick('23')}
+                    className={`mx-1 px-2 py-0.5 rounded-xl font-mono transition-all cursor-pointer border-b-2 ${
+                      paradoxWrongKey === '23'
+                        ? 'bg-rose-500/30 border-rose-400 text-rose-200 animate-shake'
+                        : 'text-amber-300 border-amber-400/60 hover:bg-amber-400/15'
+                    }`}
+                  >
+                    23元
+                  </button>
+                  的玩具小狗，付给收银员一张
+                  <button
+                    type="button"
+                    onClick={() => handleParadoxPick('30')}
+                    className={`mx-1 px-2 py-0.5 rounded-xl font-mono transition-all cursor-pointer border-b-2 ${
+                      isCorrect
+                        ? 'bg-rose-600 border-rose-300 text-white line-through decoration-2 shadow-lg ring-4 ring-rose-400/40 scale-105'
+                        : 'text-amber-300 border-amber-400/60 hover:bg-amber-400/15'
+                    }`}
+                  >
+                    30元
+                  </button>
+                  的纸币，找零
+                  <button
+                    type="button"
+                    onClick={() => handleParadoxPick('7')}
+                    className={`mx-1 px-2 py-0.5 rounded-xl font-mono transition-all cursor-pointer border-b-2 ${
+                      paradoxWrongKey === '7'
+                        ? 'bg-rose-500/30 border-rose-400 text-rose-200 animate-shake'
+                        : 'text-amber-300 border-amber-400/60 hover:bg-amber-400/15'
+                    }`}
+                  >
+                    7元
+                  </button>
+                  。”
                 </div>
               </div>
             </div>
 
-            {/* Multiple Choice Options for the Paradox */}
-            <div className="flex flex-col space-y-2.5 w-full max-w-lg">
-              {currentQ.options.map((opt) => {
-                const isSelected = selectedOption === opt;
-                let btnStyle = 'bg-slate-800 text-slate-200 border-slate-700 hover:border-amber-400';
-
-                if (isSelected) {
-                  if (isCorrect) {
-                    btnStyle = 'bg-emerald-600 text-white border-emerald-400 shadow-xl';
-                  } else {
-                    btnStyle = 'bg-rose-600 text-white border-rose-400';
-                  }
-                }
-
-                return (
-                  <button
-                    key={opt}
-                    onClick={() => handleSelectOption(opt)}
-                    className={`py-3.5 px-4 rounded-2xl border-2 font-black text-left text-sm sm:text-base shadow-md transition-all active:scale-98 flex items-center justify-between cursor-pointer ${btnStyle}`}
-                  >
-                    <span>{opt}</span>
-                    {isSelected && isCorrect && <CheckCircle2 className="w-5 h-5 text-white shrink-0 ml-2" />}
-                    {isSelected && !isCorrect && <XCircle className="w-5 h-5 text-white shrink-0 ml-2" />}
-                  </button>
-                );
-              })}
-            </div>
+            {isCorrect && (
+              <div className="mt-6 px-6 py-3 rounded-2xl bg-emerald-600 border-2 border-emerald-300 text-white font-black text-lg sm:text-xl shadow-xl flex items-center space-x-2.5">
+                <CheckCircle2 className="w-6 h-6 shrink-0" />
+                <span>没有30元的纸币</span>
+              </div>
+            )}
           </div>
         )}
       </main>
@@ -226,6 +253,7 @@ export default function Page3CurrencyQuiz({ onNextPage, onPrevPage, soundEnabled
               setIsAnswered(false);
               setIsCorrect(false);
               setRevealFullBill(false);
+              setParadoxWrongKey(null);
             } else {
               onPrevPage();
             }
